@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nota a Nota XR</title>
+<meta name="theme-color" content="#0e0a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{--bg:#0e0a26;--or:#ffb347;--or2:#ff8c1a;--lav:#ddd8ff;--yel:#ffd84a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  canvas{display:block}
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;overflow:auto;
+    background:radial-gradient(900px 600px at 50% 35%,rgba(120,60,200,.35),rgba(14,10,38,0) 70%),var(--bg)}
+  .staff{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);height:280px;pointer-events:none;opacity:.22}
+  .staff i{position:absolute;left:0;right:0;height:2px}
+  .kick{font-size:13px;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--or)}
+  h1{margin:10px 0 0;font-size:clamp(52px,10vw,132px);line-height:.9;font-weight:900;letter-spacing:.02em;text-shadow:0 0 30px rgba(255,140,26,.45)}
+  h1 b{color:var(--or)}
+  .ball{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd1a0,var(--or2) 60%,#c24a00);
+    box-shadow:0 0 30px rgba(255,140,26,.8);vertical-align:.12em;margin-left:.08em}
+  .lead{margin:16px 0 0;font-size:21px;color:var(--lav);max-width:720px;line-height:1.4}
+  .notes{display:flex;gap:8px;justify-content:center;margin:22px 0 0;flex-wrap:wrap}
+  .notes span{padding:6px 14px;border-radius:999px;font-weight:800;font-size:16px;border:2px solid currentColor;background:rgba(10,10,28,.6)}
+  .steps{display:flex;gap:14px;margin:30px 0;padding:0;list-style:none;flex-wrap:wrap;justify-content:center;max-width:1100px}
+  .steps li{display:flex;gap:14px;align-items:center;text-align:left;width:260px;padding:14px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,179,71,.4);border-radius:18px;font-size:14.5px;line-height:1.35}
+  .steps b.n{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--or);color:var(--or);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .steps strong{display:block;font-size:16px;margin-bottom:2px}
+  .steps span{color:var(--lav);opacity:.85}
+  #go{appearance:none;border:0;cursor:pointer;font:inherit;font-size:24px;font-weight:900;letter-spacing:.06em;padding:20px 50px;color:#1a0f2e;background:var(--or);border-radius:999px;
+    box-shadow:0 0 30px rgba(255,140,26,.45);transition:transform .15s,background .2s}
+  #go:hover:not(:disabled){background:#ffc078;transform:scale(1.03)}
+  #go:disabled{opacity:.45;cursor:default;font-size:18px}
+  #msg{font-size:15px;max-width:640px;line-height:1.4;min-height:1.2em;margin-top:16px;color:var(--yel)}
+  #sim{margin-top:20px;appearance:none;border:1px solid rgba(255,179,71,.5);cursor:pointer;padding:10px 18px;background:transparent;color:var(--or);border-radius:999px;
+    font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+  #sim:hover{background:rgba(255,179,71,.12)}
+  #simhelp{position:fixed;left:12px;bottom:12px;font:12.5px/1.6 ui-monospace,Menlo,monospace;background:rgba(14,10,38,.88);border:1px solid rgba(255,179,71,.5);border-radius:10px;padding:10px 14px;display:none;pointer-events:none;color:#e8e4ff}
+  #simhelp b{color:var(--or)}
+  #offline{position:fixed;right:34px;bottom:30px;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#46e08a;opacity:0;transition:opacity .4s}
+  #offline.on{opacity:.85}
+  @media (max-width:700px){.steps li{width:100%}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="intro">
+  <div class="staff">
+    <i style="top:0;background:#ff4d5e"></i><i style="top:40px;background:#ff9a2e"></i><i style="top:80px;background:#ffd84a"></i>
+    <i style="top:120px;background:#46e08a"></i><i style="top:160px;background:#33c8ff"></i><i style="top:200px;background:#5b7cff"></i>
+    <i style="top:240px;background:#b46bff"></i><i style="top:280px;background:#ff4d5e"></i>
+  </div>
+  <div class="kick">Realidad mixta · Meta Quest 3</div>
+  <h1>NOTA A <b>NOTA</b><span class="ball"></span></h1>
+  <p class="lead">Tu voz mueve la pelota: canta grave y baja, canta agudo y sube. Entona la nota justa para pasar por el hueco de cada muro.</p>
+  <div class="notes">
+    <span style="color:#ff4d5e">Do</span><span style="color:#ff9a2e">Re</span><span style="color:#ffd84a">Mi</span><span style="color:#46e08a">Fa</span>
+    <span style="color:#33c8ff">Sol</span><span style="color:#5b7cff">La</span><span style="color:#b46bff">Si</span><span style="color:#ff4d5e">Do²</span>
+  </div>
+  <ol class="steps">
+    <li><b class="n">1</b><div><strong>Permite el micrófono</strong><span>Solo se analiza el tono en las gafas; no se graba nada.</span></div></li>
+    <li><b class="n">2</b><div><strong>Afina tu voz</strong><span>Canta una nota grave y cómoda: será tu Do.</span></div></li>
+    <li><b class="n">3</b><div><strong>Canta y pasa</strong><span>Los muros llegan con su nota escrita. ¡Que no choque la pelota!</span></div></li>
+  </ol>
+  <button id="go" disabled>Cargando…</button>
+  <div id="msg"></div>
+  <button id="sim">Probar en el ordenador</button>
+  <div id="offline">✓ Guardado en las gafas · funciona sin internet</div>
+</div>
+<div id="simhelp">
+  <b>Modo ordenador</b><br>
+  Canta al micrófono o mantén pulsadas las teclas<br>
+  <b>A S D F G H J K</b> = Do Re Mi Fa Sol La Si Do²<br>
+  Clic para pulsar botones · <b>P</b>/<b>Esc</b> pausa
+</div>
+<script type="module" src="js/main.js"></script>
+<script>
+  // sin internet: la primera vez que se abre (con conexión) se guarda todo en las gafas
+  if ('serviceWorker' in navigator && location.hostname !== '127.0.0.1') {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('[notaxr] sw', e)));
+    navigator.serviceWorker.ready.then(async () => {
+      for (let i = 0; i < 20; i++) {   // espera a que la instalación termine de guardar los archivos
+        const keys = (await caches.keys()).filter(k => k.startsWith('notaxr-'));
+        for (const k of keys) if (await (await caches.open(k)).match('vendor/three/three.module.js')) return document.getElementById('offline').classList.add('on');
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }).catch(() => {});
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>

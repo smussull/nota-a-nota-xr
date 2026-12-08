@@ -1,0 +1,14 @@
+{
+  "name": "Nota a Nota XR",
+  "short_name": "Nota a Nota",
+  "description": "Canta Do, Re, Mi… y guía la pelota con tu voz · realidad mixta para Meta Quest 3",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0a26",
+  "theme_color": "#0e0a26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
